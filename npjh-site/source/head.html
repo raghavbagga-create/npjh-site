@@ -54,3 +54,28 @@
     "foundingDate": "1994"
   }
   </script>
+
+<script type="module">
+try {
+ const day=new Date(Date.now()+19800000).toISOString().slice(0,10);
+ const key='npjh-festive-day';
+ let seen;try{seen=localStorage.getItem(key)}catch{}
+ if(seen!==day&&!location.hash){
+ const res=await fetch('/api/festive-banner',{credentials:'omit'});
+ if(res.status===200){
+ const b=await res.json();
+ const dialog=document.createElement('dialog'),img=new Image(),close=document.createElement('button');
+ dialog.setAttribute('aria-label',b.greeting);
+ dialog.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:0;background:#fff9ee;border-radius:10px;box-shadow:0 10px 80px #0008;max-width:92vw;max-height:86dvh';
+ img.alt=b.greeting;img.src=b.src;img.style.cssText='display:block;max-width:min(92vw,560px);max-height:86dvh;object-fit:contain';
+ close.textContent='×';close.setAttribute('aria-label','Close greeting');
+ close.style.cssText='position:absolute;right:8px;top:8px;background:#241915;color:white;border:1px solid white;border-radius:50%;width:44px;height:44px;font:30px/1 Arial;cursor:pointer';
+ dialog.append(img,close);dialog.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
+ await img.decode();
+ if(!document.querySelector('dialog[open],[aria-modal=true],input:focus,textarea:focus')&&scrollY<50){
+ document.body.append(dialog);dialog.showModal();localStorage.setItem(key,b.today);
+ }
+ }
+ }
+}catch{}
+</script>
