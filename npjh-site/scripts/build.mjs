@@ -47,3 +47,6 @@ await writeFile('dist/index.html',`<!doctype html><html lang="en"><head>${head}<
 await build({entryPoints:['source/functions/site-gold-rates.ts'],outfile:'netlify/functions/site-gold-rates.js',bundle:true,platform:'node',format:'cjs',external:['./gold-rate.js'],target:'node22',tsconfig:'tsconfig.json'});
 console.log(JSON.stringify({status:'built',html:'dist/index.html',css:'dist/assets/'+cssName,js:'dist/assets/'+jsName}));
 await build({entryPoints:['source/functions/save-enquiry.mjs'],outfile:'netlify/functions/save-enquiry.mjs',bundle:true,platform:'node',format:'esm',target:'node22'});
+
+await mkdir('dist/bridal-jewellery',{recursive:true});
+await copyFile('source/bridal.html','dist/bridal-jewellery/index.html');
