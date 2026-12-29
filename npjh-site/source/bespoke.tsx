@@ -1,5 +1,37 @@
 "use client"
 import {useEffect,useState,useRef} from "react"
+function InstagramFeed(){
+ const widget=useRef<HTMLDivElement>(null)
+ const [status,setStatus]=useState("Loading Instagram posts…")
+ useEffect(()=>{
+  const node=widget.current!
+  const fallback=()=>setStatus("Feed unavailable here. View our latest posts using the Instagram link above.")
+  const timeout=window.setTimeout(fallback,15000)
+  const check=()=>{
+   if(node.querySelector('img,video,iframe,a[href*="/p/"],a[href*="/reel/"]')){
+    window.clearTimeout(timeout)
+    setStatus("")
+    observer.disconnect()
+   }
+  }
+  const observer=new MutationObserver(check)
+  observer.observe(node,{subtree:true,childList:true})
+  const script=document.createElement("script")
+  script.src="https://elfsightcdn.com/platform.js"
+  script.async=true
+  script.onerror=fallback
+  document.body.appendChild(script)
+  check()
+  return ()=>{observer.disconnect();window.clearTimeout(timeout);script.remove()}
+ },[])
+ return <section id="instagram" className="pad insta" aria-labelledby="instagram-heading" style={{paddingBlock:"clamp(36px,4vw,68px)"}}>
+  <small>FROM OUR SHOWROOM</small>
+  <h2 id="instagram-heading" style={{marginBottom:18}}>Latest on <i>Instagram</i></h2>
+  <a className="btn" style={{marginBottom:28}} href="https://www.instagram.com/nupunjabjewelleryhouse/" target="_blank" rel="noopener noreferrer">@nupunjabjewelleryhouse ↗</a>
+  {status&&<p role="status">{status}</p>}
+  <div ref={widget} className="elfsight-app-d2ec5c91-73b5-4d11-b5ee-3f505b7df6fd" style={{width:"100%",maxWidth:1280,margin:"0 auto"}}/>
+ </section>
+}
 const gallery=[
 ["Pearl-fringed choker","Gold","Necklace","A floral centrepiece with a graduated fringe of pearl and red drops."],
 ["Graduated necklace","Diamond","Necklace","A single line of stones frames the neckline, with a pear-shaped drop at the centre."],
@@ -13,7 +45,7 @@ const categories=["Diamond","Gold","Polki","Kundan","Jadau","Precious stones","H
 async function save(body:FormData){const res=await fetch("/.netlify/functions/studio-request",{method:"POST",headers:{"x-studio":"1"},body});if(!res.ok||!(await res.json() as any).saved)throw Error();return true}
 export default function Page(){
 const [rates,R]=useState<any>(),[mode,M]=useState(0),[cat,C]=useState(categories[0]),[index,choose]=useState(0),[notes,N]=useState(""),[photo,P]=useState(""),[review,V]=useState(""),[done,D]=useState(false),[busy,B]=useState(false),[error,E]=useState("")
-const [feed,F]=useState(false),[piece,J]=useState("Ring")
+const [piece,J]=useState("Ring")
 const form=useRef<HTMLFormElement>(null),id=useRef("")
 useEffect(()=>{if(location.hash==="#enquire")document.getElementById("quote")?.scrollIntoView();const tick=()=>fetch("/api/gold-rates").then(r=>r.json()).then(R).catch(()=>R(null));tick();let t=setInterval(tick,300000);return()=>clearInterval(t)},[])
 
@@ -24,11 +56,12 @@ return <>
 <div className="rates" id="gold-ticker" aria-live="polite">
 <div className="date">Metal rates · ₹ per gram{rates?.sourceDate&&" · "+new Date(rates.sourceDate+"T00:00:00Z").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</div>
 {["24K Gold","22K Gold","Silver"].map((label,i)=>{const value=rates?.[["gold24","gold22","silver"][i]];return <div key={label}>{label}<b>{value?"₹"+Number(value).toLocaleString("en-IN",{maximumFractionDigits:2}):rates===undefined?"…":<a href="https://nupunjabjewelleryhouse.com/#gold-ticker" target="_blank" rel="noreferrer">Check rate</a>}</b></div>})}</div>
-<header><a href="#"><img src="/npjh-logo-header.png" alt="Nu Punjab Jewellery House"/></a><nav><a href="#collections">Collections</a><a href="#craft">Our craft</a><a href="#quote">Enquiry studio</a><a href="#visit">Visit us</a></nav><a className="btn" href={chat} target="_blank">WhatsApp us</a></header>
+<header><a href="#"><img src="/npjh-logo-header.png" alt="Nu Punjab Jewellery House"/></a><nav style={{flexWrap:"wrap",justifyContent:"center"}}><a href="#collections">Collections</a><a href="#instagram">Instagram</a><a href="#craft">Our craft</a><a href="#quote">Enquiry studio</a><a href="#visit">Visit us</a></nav><a className="btn" href={chat} target="_blank">WhatsApp us</a></header>
 <main><section className="hero"><img src="/hero-necklace.jpeg" alt="Diamond necklace with pear drops and matching earrings"/><div><small>RAJOURI GARDEN · NEW DELHI</small><h1>Four generations.<br/><i>One of a kind.</i></h1><p>Custom gold and diamond jewellery, designed with you and crafted in our Rajouri Garden workshop.</p><button className="light" onClick={()=>start()}>Request a quotation</button><a className="under" href="#craft">Explore our craft</a></div></section>
 <div className="strip">Fourth-generation jewellers <span>✧</span> Est. 1994 <span>✧</span> In-house design & manufacturing</div>
 <section className="pad" id="collections"><small>THE COLLECTIONS</small><h2>Gold, diamond &amp; bridal jewellery</h2><div className="cards">{[["Diamond","diamond-earring.png"],["Gold","gold-choker.jpeg"],["Bridal","gold-jewellery.png"]].map(([name,file])=><button key={name} onClick={()=>start(1,name==="Bridal"?"Help me choose":name,name==="Bridal"?"I’m interested in the bridal collection.":"")}><img src={"/"+file} alt={name+" jewellery"}/><strong>{name}</strong>Enquire about this collection</button>)}</div>
 <p style={{marginTop:28}}>Planning your wedding? <a className="under" href="/bridal-jewellery/">Explore our bridal jewellery guide</a> for necklace lengths, layering and settings.</p></section>
+<InstagramFeed/>
 <section id="craft" className="studio">
 <a href={"/concept-"+index+".webp"} target="_blank" rel="noreferrer" aria-label="View full design reference"><img src={"/concept-"+index+".webp"} alt={gallery[index][0]}/></a>
 <div><small>BESPOKE JEWELLERY · DESIGN REFERENCES</small><h2>From sketch<br/><i>to setting.</i></h2>
@@ -60,6 +93,6 @@ id.current=crypto.randomUUID();V([types[mode],...Array.from(f.entries()).filter(
 <p>Tell us the piece, preferred metal, stones and approximate size. If you have a budget or a wedding date in mind, include it so we can discuss what works for you.</p>
 <a className="under" href="/enquiry-studio/">Plan a custom piece in our jewellery studio</a>
 </div></section>
-<section className="pad insta"><small>FROM OUR SHOWROOM</small><h2>On Instagram</h2><a className="under" href="https://www.instagram.com/nupunjabjewelleryhouse/" target="_blank">@nupunjabjewelleryhouse</a><p/>{feed?<iframe title="Instagram feed" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style={{width:"100%",height:500,border:0}} srcDoc={'<div class="elfsight-app-d2ec5c91-73b5-4d11-b5ee-3f505b7df6fd"></div><script src="https://static.elfsight.com/platform/platform.js"></script>'}/>:<button onClick={()=>F(true)}>Load Instagram feed</button>}</section>
+
 </main><footer id="visit"><h2>Visit our Rajouri Garden showroom</h2><a href="https://maps.app.goo.gl/VNbsMiJzc6GAscj59">F-118, Main Market, Rajouri Garden, New Delhi 110027</a><p>11 am – 8 pm · Closed Wednesday</p><button className="light" onClick={()=>start(2)}>Request a visit</button> <a href="tel:+919818208000">+91 98182 08000</a><hr/><a href="mailto:info@nupunjabjewelleryhouse.com">info@nupunjabjewelleryhouse.com</a></footer>
 </>}
