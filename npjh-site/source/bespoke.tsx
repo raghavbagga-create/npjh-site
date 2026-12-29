@@ -43,8 +43,8 @@ return <>
 <div className="date">Metal rates · ₹ per gram{rates?.sourceDate&&" · "+new Date(rates.sourceDate+"T00:00:00Z").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</div>
 {["24K Gold","22K Gold","Silver"].map((label,i)=>{const value=rates?.[["gold24","gold22","silver"][i]];return <div key={label}>{label}<b>{value?"₹"+Number(value).toLocaleString("en-IN",{maximumFractionDigits:2}):rates===undefined?"…":<a href="https://nupunjabjewelleryhouse.com/#gold-ticker" target="_blank" rel="noreferrer">Check rate</a>}</b></div>})}</div>
 <header><a href="#"><img src="/npjh-logo-header.png" alt="Nu Punjab Jewellery House"/></a><nav style={{flexWrap:"wrap",justifyContent:"center"}}><a href="#collections">Collections</a><a href="#instagram">Instagram</a><a href="#craft">Our craft</a><a href="#quote">Enquiry studio</a><a href="#visit">Visit us</a></nav><a className="btn" href={chat} target="_blank">WhatsApp us</a></header>
-<main><section className="hero"><img src="/hero-necklace.jpeg" alt="Diamond necklace with pear drops and matching earrings"/><div><small>RAJOURI GARDEN · NEW DELHI</small><h1>Four generations.<br/><i>One of a kind.</i></h1><p>Custom gold and diamond jewellery, designed with you and crafted in our Rajouri Garden workshop.</p><button className="light" onClick={()=>start()}>Request a quotation</button><a className="under" href="#craft">Explore our craft</a></div></section>
-<div className="strip">Fourth-generation jewellers <span>✧</span> Est. 1994 <span>✧</span> In-house design & manufacturing</div>
+<main><section className="hero"><img src="/hero-necklace.jpeg" alt="Diamond necklace with pear drops and matching earrings"/><div><small>A FAMILY LEGACY SINCE 1928</small><h1>Four generations.<br/><i>One timeless legacy.</i></h1><p>Custom gold and diamond jewellery, designed with you and crafted in our Rajouri Garden workshop.</p><button className="light" onClick={()=>start()}>Request a quotation</button><a className="under" href="#craft">Explore our craft</a></div></section>
+<div className="strip"><div>Family heritage since 1928</div><span aria-hidden="true">✧</span><div>Established in Delhi in 1994</div><span aria-hidden="true">✧</span><div>Fourth-generation jewellers</div></div>
 <section className="pad" id="collections"><small>THE COLLECTIONS</small><h2>Gold, diamond &amp; bridal jewellery</h2><div className="cards">{[["Diamond","diamond-earring.png"],["Gold","gold-choker.jpeg"],["Bridal","gold-jewellery.png"]].map(([name,file])=><button key={name} onClick={()=>start(1,name==="Bridal"?"Help me choose":name,name==="Bridal"?"I’m interested in the bridal collection.":"")}><img src={"/"+file} alt={name+" jewellery"}/><strong>{name}</strong>Enquire about this collection</button>)}</div>
 <p style={{marginTop:28}}>Planning your wedding? <a className="under" href="/bridal-jewellery/">Explore our bridal jewellery guide</a> for necklace lengths, layering and settings.</p></section>
 <InstagramFeed/>
@@ -80,5 +80,10 @@ id.current=crypto.randomUUID();V([types[mode],...Array.from(f.entries()).filter(
 <a className="under" href="/enquiry-studio/">Plan a custom piece in our jewellery studio</a>
 </div></section>
 
+<section id="heritage" className="pad" aria-labelledby="heritage-title" style={{textAlign:"center"}}>
+<small>OUR HERITAGE</small>
+<h2 id="heritage-title">A family legacy since 1928</h2>
+<p style={{maxWidth:"62ch",margin:"0 auto",lineHeight:1.8}}>Our great-grandfather began working in the jewellery trade in 1928. In 1994, our family established Nu Punjab Jewellery House in Delhi. Today, as fourth-generation jewellers, we design and make custom pieces in our Rajouri Garden workshop, working with you from the first sketch to the final setting.</p>
+</section>
 </main><footer id="visit"><h2>Visit our Rajouri Garden showroom</h2><a href="https://maps.app.goo.gl/VNbsMiJzc6GAscj59">F-118, Main Market, Rajouri Garden, New Delhi 110027</a><p>11 am – 8 pm · Closed Wednesday</p><button className="light" onClick={()=>start(2)}>Request a visit</button> <a href="tel:+919818208000">+91 98182 08000</a><hr/><a href="mailto:info@nupunjabjewelleryhouse.com">info@nupunjabjewelleryhouse.com</a></footer>
 </>}
