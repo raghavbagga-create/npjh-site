@@ -1,35 +1,21 @@
 "use client"
 import {useEffect,useState,useRef} from "react"
 function InstagramFeed(){
- const widget=useRef<HTMLDivElement>(null)
- const [status,setStatus]=useState("Loading Instagram posts…")
+ const [failed,setFailed]=useState(false)
  useEffect(()=>{
-  const node=widget.current!
-  const fallback=()=>setStatus("Feed unavailable here. View our latest posts using the Instagram link above.")
-  const timeout=window.setTimeout(fallback,15000)
-  const check=()=>{
-   if(node.querySelector('img,video,iframe,a[href*="/p/"],a[href*="/reel/"]')){
-    window.clearTimeout(timeout)
-    setStatus("")
-    observer.disconnect()
-   }
-  }
-  const observer=new MutationObserver(check)
-  observer.observe(node,{subtree:true,childList:true})
   const script=document.createElement("script")
   script.src="https://elfsightcdn.com/platform.js"
   script.async=true
-  script.onerror=fallback
+  script.onerror=()=>setFailed(true)
   document.body.appendChild(script)
-  check()
-  return ()=>{observer.disconnect();window.clearTimeout(timeout);script.remove()}
+  return ()=>script.remove()
  },[])
  return <section id="instagram" className="pad insta" aria-labelledby="instagram-heading" style={{paddingBlock:"clamp(36px,4vw,68px)"}}>
   <small>FROM OUR SHOWROOM</small>
   <h2 id="instagram-heading" style={{marginBottom:18}}>Latest on <i>Instagram</i></h2>
   <a className="btn" style={{marginBottom:28}} href="https://www.instagram.com/nupunjabjewelleryhouse/" target="_blank" rel="noopener noreferrer">@nupunjabjewelleryhouse ↗</a>
-  {status&&<p role="status">{status}</p>}
-  <div ref={widget} className="elfsight-app-d2ec5c91-73b5-4d11-b5ee-3f505b7df6fd" style={{width:"100%",maxWidth:1280,margin:"0 auto"}}/>
+  {failed&&<p role="status">Visit our Instagram profile above to see the latest posts.</p>}
+  <div className="elfsight-app-d2ec5c91-73b5-4d11-b5ee-3f505b7df6fd" style={{width:"100%",maxWidth:1280,margin:"0 auto"}}/>
  </section>
 }
 const gallery=[
